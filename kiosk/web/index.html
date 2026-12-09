@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f3f1">
+  <title>Nutragotchi</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand"><img src="/art/nutravet-logo.png" alt="nutravet"><span>Nutragotchi</span></div>
+      <span class="top-note">A little learning. A lot of care. ✦</span>
+    </header>
+    <main>
+      <section id="welcome" class="welcome">
+        <div class="intro">
+          <div class="eyebrow">YOUR NEW LITTLE FRIEND</div>
+          <h1>Play Nutragotchi<span>.</span></h1>
+          <p>Explore the nutravet range with Benny and discover which products support different needs.</p>
+          <div class="intro-meta"><span>♡ Care for Benny</span><span>✦ Learn as you play</span></div>
+          <button id="start" class="primary">Meet Benny <span aria-hidden="true">→</span></button>
+          <p id="start-error" class="error" role="alert" hidden></p>
+          <p class="fineprint">For product learning, not diagnosis or treatment advice.</p>
+        </div>
+        <div class="welcome-art" aria-hidden="true">
+          <span class="welcome-label">Say hello to<br>your new friend! ✦</span>
+          <img id="welcome-benny" src="/art/pet_idle_0.png" alt="">
+        </div>
+      </section>
+
+      <section id="game" class="game" hidden aria-labelledby="game-title">
+        <div class="game-heading">
+          <div><div class="eyebrow">YOUR VIRTUAL PET</div><h1 id="game-title" tabindex="-1">Benny's little world<span>.</span></h1></div>
+          <div class="game-heading-right"><span class="stars">✦ <span id="stars">0</span> learning stars</span><button id="end" class="text-button">End session</button></div>
+        </div>
+        <div class="game-layout">
+          <section class="product-panel" aria-labelledby="products-title">
+            <div class="products-heading">
+              <div class="eyebrow">THE NUTRAVET RANGE</div>
+              <h2 id="products-title">Choose a product</h2>
+              <p>Select a product to explore its benefits with Benny.</p>
+            </div>
+            <div id="actions" class="actions" aria-label="Choose a product"></div>
+          </section>
+          <div class="pet-panel">
+            <div class="room" aria-label="Benny the fox in his room">
+              <img class="room-bg" src="/art/vetpractice.jpeg" alt="Benny's room background">
+              <img class="benny" id="benny" src="/art/pet_idle_0.png" alt="Benny the fox">
+              <img class="sickness" id="sickness" src="/art/sick1.png" alt="" aria-hidden="true" hidden>
+              <div class="room-label">BENNY'S VETS <span>♥</span></div>
+            </div>
+            <div class="pet-message" role="status" aria-live="polite"><span>♥</span> <span id="message">Benny is happy to meet you!</span></div>
+          </div>
+          <aside class="care-panel">
+            <div class="eyebrow">BENNY'S GAME INDICATORS</div>
+            <h2>Support dashboard</h2>
+            <p>Higher scores mean more in-game support, including for stress and anxiety. These are fictional scores, not health measurements.</p>
+            <div class="stat"><div><label for="stat-skin">Skin condition</label><span id="value-skin"></span></div><progress id="stat-skin" max="100"></progress></div>
+            <div class="stat"><div><label for="stat-cognitive">Cognitive function</label><span id="value-cognitive"></span></div><progress id="stat-cognitive" max="100"></progress></div>
+            <div class="stat"><div><label for="stat-digestive">Digestive function</label><span id="value-digestive"></span></div><progress id="stat-digestive" max="100"></progress></div>
+            <div class="stat"><div><label for="stat-liver">Liver health</label><span id="value-liver"></span></div><progress id="stat-liver" max="100"></progress></div>
+            <div class="stat"><div><label for="stat-dental">Dental health</label><span id="value-dental"></span></div><progress id="stat-dental" max="100"></progress></div>
+            <div class="stat"><div><label for="stat-stress">Stress &amp; anxiety</label><span id="value-stress"></span></div><progress id="stat-stress" max="100"></progress></div>
+            <div class="stat"><div><label for="stat-renal">Renal and kidney function</label><span id="value-renal"></span></div><progress id="stat-renal" max="100"></progress></div>
+            <div class="stat"><div><label for="stat-joint">Joint health</label><span id="value-joint"></span></div><progress id="stat-joint" max="100"></progress></div>
+            <div class="stat"><div><label for="stat-urinary">Urinary tract</label><span id="value-urinary"></span></div><progress id="stat-urinary" max="100"></progress></div>
+            <div class="stat"><div><label for="stat-mobility">Mobility</label><span id="value-mobility"></span></div><progress id="stat-mobility" max="100"></progress></div>
+            <div class="learning-card">
+              <div class="learning-icon">✦</div>
+              <div><strong>Little learning moments</strong><p id="learning-hint">Take care of Benny, then meet other pets and explore the nutravet range.</p></div>
+              <button id="learn" class="secondary">Meet a pet <span aria-hidden="true">→</span></button>
+            </div>
+            <p id="game-error" class="error" role="alert" hidden></p>
+            <p class="fineprint">Product selections and scores are for learning only, not a dosing guide, diagnosis or treatment advice.</p>
+          </aside>
+        </div>
+      </section>
+    </main>
+    <footer><span>MADE FOR PEOPLE WHO CARE ♥</span><span>nutravet · NUTRAGOTCHI</span></footer>
+  </div>
+  <dialog id="challenge" aria-labelledby="challenge-title">
+    <div class="dialog-top"><div class="eyebrow">A LITTLE LEARNING MOMENT</div><button id="close-challenge" class="text-button">Back to Benny</button></div>
+    <h2 id="challenge-title" tabindex="-1">Meet another pet</h2>
+    <p id="scenario" class="scenario"></p>
+    <h3 id="question-title"></h3>
+    <p class="hint">Choose a match. Some questions have more than one.</p>
+    <div id="answers" class="answers"></div>
+    <div id="feedback" class="feedback" role="status" aria-live="polite" hidden>
+      <strong id="feedback-title"></strong>
+      <p id="explanation"></p>
+      <button id="next" class="primary">Back to Benny <span aria-hidden="true">→</span></button>
+    </div>
+    <p id="challenge-error" class="error" role="alert" hidden></p>
+  </dialog>
+</body>
+</html>
