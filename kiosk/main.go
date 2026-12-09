@@ -4,7 +4,6 @@ import (
 	"embed"
 	"encoding/json"
 	"flag"
-	"fmt"
 	"io/fs"
 	"log"
 	"net"
