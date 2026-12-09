@@ -304,7 +304,8 @@ func writeJSON(w http.ResponseWriter, value any) {
 	}
 }
 
-func main() {
+// for local hosting
+/*func main() {
 	port := flag.Int("port", 8080, "local kiosk server port")
 	flag.Parse()
 	if *port < 1 || *port > 65535 {
@@ -317,5 +318,33 @@ func main() {
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 	log.Printf("Nutragotchi available at http://%s", address)
+	log.Fatal(server.ListenAndServe())
+}*/
+
+// for web hosting
+func main() {
+	portFlag := flag.Int("port", 8080, "local kiosk server port")
+	flag.Parse()
+
+	port := *portFlag
+	if envPort := strings.TrimSpace(os.Getenv("PORT")); envPort != "" {
+		parsed, err := strconv.Atoi(envPort)
+		if err != nil {
+			log.Fatalf("invalid PORT environment variable %q: %v", envPort, err)
+		}
+		port = parsed
+	}
+
+	if port < 1 || port > 65535 {
+		log.Fatal("port must be between 1 and 65535")
+	}
+
+	address := net.JoinHostPort("", strconv.Itoa(port))
+	server := &http.Server{
+		Addr:              address,
+		Handler:           newHandler(),
+		ReadHeaderTimeout: 5 * time.Second,
+	}
+	log.Printf("Nutragotchi listening on %s (local: http://127.0.0.1:%d)", address, port)
 	log.Fatal(server.ListenAndServe())
 }
