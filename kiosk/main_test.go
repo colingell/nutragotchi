@@ -1,5 +1,12 @@
 package main
 
+/*
+	For testing the kiosk application:
+	cd kiosk
+	go mod init nutravet-game
+	go test -v ./...
+*/
+
 import (
 	"bytes"
 	"encoding/json"
@@ -9,6 +16,19 @@ import (
 	"testing"
 )
 
+// assertEmbeddedAssetsOK checks that the given paths are served correctly by the handler.
+func assertEmbeddedAssetsOK(t *testing.T, handler http.Handler, paths []string) {
+	t.Helper()
+	for _, path := range paths {
+		recorder := httptest.NewRecorder()
+		handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, path, nil))
+		if recorder.Code != http.StatusOK || recorder.Body.Len() == 0 {
+			t.Errorf("%s: status %d, body length %d", path, recorder.Code, recorder.Body.Len())
+		}
+	}
+}
+
+// TestQuestionsAndAnswers tests the /api/questions and /api/answer endpoints.
 func TestQuestionsAndAnswers(t *testing.T) {
 	handler := newHandler()
 	recorder := httptest.NewRecorder()
@@ -61,6 +81,7 @@ func TestQuestionsAndAnswers(t *testing.T) {
 	}
 }
 
+// TestProductsIncludeEmbeddedImages tests that all products have embedded images and that they are served correctly.
 func TestProductsIncludeEmbeddedImages(t *testing.T) {
 	handler := newHandler()
 	recorder := httptest.NewRecorder()
@@ -75,19 +96,16 @@ func TestProductsIncludeEmbeddedImages(t *testing.T) {
 	if len(response) != len(products) {
 		t.Fatalf("got %d products, want %d", len(response), len(products))
 	}
-	for _, product := range response {
-		if product.Image == "" {
-			t.Errorf("%s has no image", product.Name)
+	for _, prod := range response {
+		if prod.Image == "" {
+			t.Errorf("%s has no image", prod.Name)
 			continue
 		}
-		imageRecorder := httptest.NewRecorder()
-		handler.ServeHTTP(imageRecorder, httptest.NewRequest(http.MethodGet, product.Image, nil))
-		if imageRecorder.Code != http.StatusOK || imageRecorder.Body.Len() == 0 {
-			t.Errorf("%s image %s: status %d, body length %d", product.Name, product.Image, imageRecorder.Code, imageRecorder.Body.Len())
-		}
+		assertEmbeddedAssetsOK(t, handler, []string{prod.Image})
 	}
 }
 
+// TestInvalidRequests tests that invalid requests to the API endpoints return the appropriate status codes.
 func TestInvalidRequests(t *testing.T) {
 	handler := newHandler()
 	tests := []struct {
@@ -99,6 +117,7 @@ func TestInvalidRequests(t *testing.T) {
 		{http.MethodPost, "/api/answer", "not json", http.StatusBadRequest},
 		{http.MethodPost, "/api/answer", `{"questionId":"missing","product":"nutraquin"}`, http.StatusBadRequest},
 		{http.MethodPost, "/api/answer", `{"questionId":"mobility","product":"missing"}`, http.StatusBadRequest},
+		{http.MethodPost, "/api/answer", `{"questionId":"mobility","product":"nutraquin","extra":1}`, http.StatusBadRequest},
 	}
 	for _, test := range tests {
 		recorder := httptest.NewRecorder()
@@ -109,19 +128,21 @@ func TestInvalidRequests(t *testing.T) {
 	}
 }
 
+// TestOverlappingProducts tests that overlapping products are accepted for the corresponding questions.
 func TestOverlappingProducts(t *testing.T) {
+	handler := newHandler()
 	tests := map[string][]string{
 		"mobility": {"nutraquin", "nutraquin advanced"},
 		"liver":    {"nutramarin", "nutramarin advanced"},
 	}
 	for question, options := range tests {
-		for _, product := range options {
-			body, err := json.Marshal(answerRequest{QuestionID: question, Product: product})
+		for _, prod := range options {
+			body, err := json.Marshal(answerRequest{QuestionID: question, Product: prod})
 			if err != nil {
 				t.Fatal(err)
 			}
 			recorder := httptest.NewRecorder()
-			newHandler().ServeHTTP(recorder, httptest.NewRequest(http.MethodPost, "/api/answer", bytes.NewReader(body)))
+			handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodPost, "/api/answer", bytes.NewReader(body)))
 			var result struct {
 				Correct bool `json:"correct"`
 			}
@@ -129,12 +150,13 @@ func TestOverlappingProducts(t *testing.T) {
 				t.Fatal(err)
 			}
 			if recorder.Code != http.StatusOK || !result.Correct {
-				t.Errorf("%s should be accepted for %s, got %d: %s", product, question, recorder.Code, recorder.Body.String())
+				t.Errorf("%s should be accepted for %s, got %d: %s", prod, question, recorder.Code, recorder.Body.String())
 			}
 		}
 	}
 }
 
+// TestProductActions tests that each product has the correct associated actions and conditions.
 func TestProductActions(t *testing.T) {
 	tests := []struct {
 		name       string
@@ -168,6 +190,9 @@ func TestProductActions(t *testing.T) {
 			t.Fatalf("unknown product %s", test.name)
 		}
 		for _, condition := range conditions {
+			if state[condition] != 60 {
+				t.Errorf("%s: input mutated for %s = %d, want 60", test.name, condition, state[condition])
+			}
 			expected := 60
 			for _, affected := range test.conditions {
 				if condition == affected {
@@ -181,6 +206,7 @@ func TestProductActions(t *testing.T) {
 	}
 }
 
+// TestPetDecayAndBounds tests that the pet's conditions decay correctly over time and that the values are bounded between 0 and 100.
 func TestPetDecayAndBounds(t *testing.T) {
 	state := make(petState)
 	for _, condition := range conditions {
@@ -202,6 +228,7 @@ func TestPetDecayAndBounds(t *testing.T) {
 	}
 }
 
+// TestPetEndpoints tests the /api/pet endpoint for retrieving the pet's state and performing actions.
 func TestPetEndpoints(t *testing.T) {
 	handler := newHandler()
 	recorder := httptest.NewRecorder()
@@ -243,34 +270,139 @@ func TestPetEndpoints(t *testing.T) {
 	}
 }
 
+// TestConcurrentPetRequests uses goroutines to exercise concurrent handler requests.
+func TestConcurrentPetRequests(t *testing.T) {
+	handler := newHandler()
+	const requestCount = 8
+	statuses := make(chan int, requestCount)
+
+	for i := 0; i < requestCount; i++ {
+		go func() {
+			recorder := httptest.NewRecorder()
+			handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/api/pet", nil))
+			statuses <- recorder.Code
+		}()
+	}
+
+	for i := 0; i < requestCount; i++ {
+		if status := <-statuses; status != http.StatusOK {
+			t.Errorf("concurrent pet request status = %d, want %d", status, http.StatusOK)
+		}
+	}
+}
+
+// TestClinicEndpointsAndGuesses tests the /api/clinic endpoint for retrieving clinic data and submitting guesses.
+func TestClinicEndpointsAndGuesses(t *testing.T) {
+	handler := newHandler()
+
+	getRec := httptest.NewRecorder()
+	handler.ServeHTTP(getRec, httptest.NewRequest(http.MethodGet, "/api/clinic", nil))
+	if getRec.Code != http.StatusOK {
+		t.Fatalf("clinic status = %d", getRec.Code)
+	}
+	if bytes.Contains(getRec.Body.Bytes(), []byte(`"answers"`)) || bytes.Contains(getRec.Body.Bytes(), []byte(`"explanation"`)) {
+		t.Fatal("clinic response leaked answers or explanations")
+	}
+
+	var clinicResp struct {
+		Patients []clinicPatientDTO `json:"patients"`
+		Products []string           `json:"products"`
+	}
+	if err := json.Unmarshal(getRec.Body.Bytes(), &clinicResp); err != nil {
+		t.Fatal(err)
+	}
+	if len(clinicResp.Patients) != len(clinicPatients) || len(clinicResp.Products) != len(products) {
+		t.Fatalf("got %d patients and %d products", len(clinicResp.Patients), len(clinicResp.Products))
+	}
+
+	okBody, err := json.Marshal(clinicGuessRequest{PatientID: "corgi", Product: "nutraquin"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	okRec := httptest.NewRecorder()
+	handler.ServeHTTP(okRec, httptest.NewRequest(http.MethodPost, "/api/clinic/guess", bytes.NewReader(okBody)))
+	if okRec.Code != http.StatusOK {
+		t.Fatalf("correct guess status = %d", okRec.Code)
+	}
+	var okResult struct {
+		Correct     bool     `json:"correct"`
+		PointsDelta int      `json:"pointsDelta"`
+		Explanation string   `json:"explanation"`
+		Answers     []string `json:"answers"`
+	}
+	if err := json.Unmarshal(okRec.Body.Bytes(), &okResult); err != nil {
+		t.Fatal(err)
+	}
+	if !okResult.Correct || okResult.PointsDelta != 1 || okResult.Explanation == "" || len(okResult.Answers) == 0 {
+		t.Fatalf("unexpected correct guess response: %+v", okResult)
+	}
+
+	badBody, err := json.Marshal(clinicGuessRequest{PatientID: "corgi", Product: "nutraplaque"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	badRec := httptest.NewRecorder()
+	handler.ServeHTTP(badRec, httptest.NewRequest(http.MethodPost, "/api/clinic/guess", bytes.NewReader(badBody)))
+	if badRec.Code != http.StatusOK {
+		t.Fatalf("incorrect guess status = %d", badRec.Code)
+	}
+	var badResult struct {
+		Correct     bool   `json:"correct"`
+		PointsDelta int    `json:"pointsDelta"`
+		Hint        string `json:"hint"`
+	}
+	if err := json.Unmarshal(badRec.Body.Bytes(), &badResult); err != nil {
+		t.Fatal(err)
+	}
+	if badResult.Correct || badResult.PointsDelta != 0 || badResult.Hint == "" {
+		t.Fatalf("unexpected incorrect guess response: %+v", badResult)
+	}
+}
+
+// TestClinicInvalidRequests tests that invalid requests to the /api/clinic/guess endpoint return the appropriate status codes.
+func TestClinicInvalidRequests(t *testing.T) {
+	handler := newHandler()
+	tests := []struct {
+		method, path, body string
+		status             int
+	}{
+		{http.MethodPost, "/api/clinic", "", http.StatusMethodNotAllowed},
+		{http.MethodGet, "/api/clinic/guess", "", http.StatusMethodNotAllowed},
+		{http.MethodPost, "/api/clinic/guess", "not json", http.StatusBadRequest},
+		{http.MethodPost, "/api/clinic/guess", `{"patientId":"corgi","product":"nutraquin","extra":1}`, http.StatusBadRequest},
+		{http.MethodPost, "/api/clinic/guess", `{"patientId":"missing","product":"nutraquin"}`, http.StatusBadRequest},
+		{http.MethodPost, "/api/clinic/guess", `{"patientId":"corgi","product":"missing"}`, http.StatusBadRequest},
+	}
+	for _, test := range tests {
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, httptest.NewRequest(test.method, test.path, bytes.NewBufferString(test.body)))
+		if rec.Code != test.status {
+			t.Errorf("%s %s (%s): got %d, want %d", test.method, test.path, test.body, rec.Code, test.status)
+		}
+	}
+}
+
+// TestEmbeddedGame tests that the embedded game assets are served correctly.
 func TestEmbeddedGame(t *testing.T) {
-	for _, path := range []string{"/", "/app.js", "/style.css", "/art/nutravet-logo.png", "/art/pet_idle_0.png", "/art/pet_walk_1.png", "/art/pet_walk_2.png", "/art/vetpractice.jpeg", "/art/clinic/nurse_0.png", "/art/clinic/nurse_1.png"} {
-		recorder := httptest.NewRecorder()
-		newHandler().ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, path, nil))
-		if recorder.Code != http.StatusOK || recorder.Body.Len() == 0 {
-			t.Errorf("%s: status %d, body length %d", path, recorder.Code, recorder.Body.Len())
-		}
-	}
+	assertEmbeddedAssetsOK(t, newHandler(), []string{
+		"/", "/app.js", "/style.css",
+		"/art/nutravet-logo.png", "/art/pet_idle_0.png", "/art/pet_walk_1.png",
+		"/art/pet_walk_2.png", "/art/vetpractice.jpeg", "/art/clinic/nurse_0.png",
+		"/art/clinic/nurse_1.png",
+	})
 }
 
+// TestSicknessFramesEmbedded tests that the sickness frame assets are served correctly.
 func TestSicknessFramesEmbedded(t *testing.T) {
-	for _, path := range []string{
-		"/art/sick1.png",
-		"/art/sick2.png",
-		"/art/sick3.png",
-		"/art/sick4.png",
-		"/art/sick5.png",
-		"/art/sick6.png",
-	} {
-		recorder := httptest.NewRecorder()
-		newHandler().ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, path, nil))
-		if recorder.Code != http.StatusOK || recorder.Body.Len() == 0 {
-			t.Errorf("%s: status %d, body length %d", path, recorder.Code, recorder.Body.Len())
-		}
-	}
+	assertEmbeddedAssetsOK(t, newHandler(), []string{
+		"/art/sick1.png", "/art/sick2.png", "/art/sick3.png",
+		"/art/sick4.png", "/art/sick5.png", "/art/sick6.png",
+	})
 }
 
+// TestAnimationAssetsAreCacheable tests that the animation assets have the correct cache control headers.
 func TestAnimationAssetsAreCacheable(t *testing.T) {
+	handler := newHandler()
 	for _, test := range []struct {
 		path, cache string
 	}{
@@ -278,7 +410,7 @@ func TestAnimationAssetsAreCacheable(t *testing.T) {
 		{"/api/pet", "no-store"},
 	} {
 		recorder := httptest.NewRecorder()
-		newHandler().ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, test.path, nil))
+		handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, test.path, nil))
 		if got := recorder.Header().Get("Cache-Control"); got != test.cache {
 			t.Errorf("%s cache control = %q, want %q", test.path, got, test.cache)
 		}

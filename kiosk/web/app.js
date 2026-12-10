@@ -505,6 +505,7 @@ async function submitClinicGuess(product) {
 function showClinicSummary() {
   const percentage = Math.round((clinicScore / 12) * 100);
   let message = "";
+  // usage of if-else statements to determine the appropriate message based on the clinic score
   if (clinicScore === 12) {
     message = `Perfect shift! You correctly diagnosed all 12 patients. You're a Nutravet expert! 🌟`;
   } else if (clinicScore >= 10) {

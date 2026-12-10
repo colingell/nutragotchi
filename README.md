@@ -44,3 +44,7 @@ Unused alternate character frames and the nutrabio tub artwork are retained
 for possible future use.
 
 Run the tests with `cd kiosk && go test ./...`.
+
+Go examples: [`kiosk/pet.go`](kiosk/pet.go) uses a `switch` to route pet-care
+actions, and [`kiosk/main_test.go`](kiosk/main_test.go) uses goroutines to
+exercise concurrent API requests.
