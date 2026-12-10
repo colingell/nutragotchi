@@ -21,13 +21,33 @@
           <h1>Play Nutragotchi<span>.</span></h1>
           <p>Explore the nutravet range with Benny and discover which products support different needs.</p>
           <div class="intro-meta"><span>♡ Care for Benny</span><span>✦ Learn as you play</span></div>
-          <button id="start" class="primary">Meet Benny <span aria-hidden="true">→</span></button>
+          <div class="intro-buttons">
+            <button id="start" class="primary">Meet Benny <span aria-hidden="true">→</span></button>
+          </div>
           <p id="start-error" class="error" role="alert" hidden></p>
           <p class="fineprint">For product learning, not diagnosis or treatment advice.</p>
         </div>
         <div class="welcome-art" aria-hidden="true">
           <span class="welcome-label">Say hello to<br>your new friend! ✦</span>
           <img id="welcome-benny" src="/art/pet_idle_0.png" alt="">
+        </div>
+      </section>
+
+      <section id="welcome-polly" class="welcome-polly welcome">
+        <div class="intro">
+          <div class="eyebrow">YOUR NEW LITTLE FRIEND</div>
+          <h1>Play The Vet Nurse Game<span>.</span></h1>
+          <p>Start a shift as a vet nurse and help diagnose Polly's patients.</p>
+          <div class="intro-meta"><span>♡ Care for cute pets</span><span>✦ Learn as you play</span></div>
+          <div class="intro-buttons">
+            <button id="start-clinic" class="secondary">Play the Vet Nurse <span aria-hidden="true">→</span></button>
+          </div>
+          <p id="start-error" class="error" role="alert" hidden></p>
+          <p class="fineprint">For product learning, not diagnosis or treatment advice.</p>
+        </div>
+        <div class="welcome-polly-art" aria-hidden="true">
+          <span class="welcome-label">Be Polly<br>the vet nurse! ✦</span>
+          <img id="welcome-polly" src="/art/clinic/nurse.png" alt="">
         </div>
       </section>
 
@@ -78,9 +98,63 @@
           </aside>
         </div>
       </section>
+
+      <section id="clinic" class="clinic" hidden aria-labelledby="clinic-title">
+        <div class="clinic-heading">
+          <div><div class="eyebrow">A HEALING SHIFT</div><h1 id="clinic-title" tabindex="-1">The Vet Nurse Game<span>.</span></h1></div>
+          <div class="clinic-heading-right"><span class="clinic-score">🏥 <span id="clinic-score">0</span> / 12</span><button id="end-clinic" class="text-button">Exit clinic</button></div>
+        </div>
+        <div class="clinic-layout">
+          <div class="patient-panel">
+            <div id="clinic-current" class="clinic-patient" aria-label="Current patient">
+              <div class="room" aria-label="16-Bit Vet Clinic room">
+                <img class="room-bg" src="/art/vetpractice.jpeg" alt="Vet clinic room background">
+                <img class="patient-sprite" id="patient-sprite" src="" alt="">
+                <img class="clinic-nurse" id="clinic-nurse" src="/art/clinic/nurse_0.png" alt="Vet nurse">
+                <div class="room-label">EXAM ROOM <span>♥</span></div>
+
+                <div class="patient-info">
+                  <div class="prompt-header">&gt; PATIENT INCOMING</div>
+                  <div class="patient-name" id="patient-name"></div>
+                  <div class="patient-symptom" id="patient-symptom"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="products-panel">
+            <div class="products-heading">
+              <div class="eyebrow">SELECT SUPPLEMENT</div>
+              <h2>Help this patient</h2>
+              <p>Choose a Nutravet supplement to support this patient's needs.</p>
+            </div>
+            <div id="clinic-actions" class="clinic-actions" aria-label="Choose a supplement"></div>
+            <p id="clinic-game-error" class="error" role="alert" hidden></p>
+          </div>
+        </div>
+      </section>
     </main>
     <footer><span>MADE FOR PEOPLE WHO CARE ♥</span><span>nutravet · NUTRAGOTCHI</span></footer>
   </div>
+
+  <dialog id="clinic-result" aria-labelledby="clinic-result-title">
+    <div class="dialog-top"><div class="eyebrow">DIAGNOSIS RESULT</div><button id="close-clinic-result" class="text-button">Next patient</button></div>
+    <h2 id="clinic-result-title" tabindex="-1"></h2>
+    <p id="clinic-result-explanation"></p>
+    <div id="clinic-result-hint" hidden>
+      <strong>Hint for next time:</strong>
+      <p id="clinic-hint-text"></p>
+    </div>
+    <button id="clinic-result-next" class="primary">Next patient <span aria-hidden="true">→</span></button>
+    <p id="clinic-result-error" class="error" role="alert" hidden></p>
+  </dialog>
+
+  <dialog id="clinic-summary" aria-labelledby="clinic-summary-title">
+    <div class="eyebrow">SHIFT COMPLETE</div>
+    <h2 id="clinic-summary-title" tabindex="-1">Great work, Nurse! 🏥</h2>
+    <p id="clinic-summary-text"></p>
+    <button id="clinic-back-home" class="primary">Back to home <span aria-hidden="true">→</span></button>
+  </dialog>
+
   <dialog id="challenge" aria-labelledby="challenge-title">
     <div class="dialog-top"><div class="eyebrow">A LITTLE LEARNING MOMENT</div><button id="close-challenge" class="text-button">Back to Benny</button></div>
     <h2 id="challenge-title" tabindex="-1">Meet another pet</h2>

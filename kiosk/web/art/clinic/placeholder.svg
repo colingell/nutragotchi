@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="80" height="80" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <rect width="80" height="80" fill="#f6f3f1"/>
+  <circle cx="40" cy="40" r="20" fill="#A0522D" stroke="#3c2618" stroke-width="2"/>
+  <text x="40" y="45" font-size="12" text-anchor="middle" font-family="Arial" fill="#3c2618">🐾</text>
+</svg>

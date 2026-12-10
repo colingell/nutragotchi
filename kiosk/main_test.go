@@ -244,7 +244,7 @@ func TestPetEndpoints(t *testing.T) {
 }
 
 func TestEmbeddedGame(t *testing.T) {
-	for _, path := range []string{"/", "/app.js", "/style.css", "/art/nutravet-logo.png", "/art/pet_idle_0.png", "/art/pet_walk_1.png", "/art/pet_walk_2.png", "/art/vetpractice.jpeg"} {
+	for _, path := range []string{"/", "/app.js", "/style.css", "/art/nutravet-logo.png", "/art/pet_idle_0.png", "/art/pet_walk_1.png", "/art/pet_walk_2.png", "/art/vetpractice.jpeg", "/art/clinic/nurse_0.png", "/art/clinic/nurse_1.png"} {
 		recorder := httptest.NewRecorder()
 		newHandler().ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, path, nil))
 		if recorder.Code != http.StatusOK || recorder.Body.Len() == 0 {

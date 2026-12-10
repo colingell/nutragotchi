@@ -26,6 +26,17 @@ type question struct {
 	explanation string
 }
 
+type clinicPatient struct {
+	ID          string   `json:"id"`
+	Species     string   `json:"species"`
+	Name        string   `json:"name"`
+	Sprite      string   `json:"sprite"`
+	Symptom     string   `json:"symptom"`
+	Hint        string   `json:"hint"`
+	answers     []string
+	explanation string
+}
+
 type product struct {
 	Name        string   `json:"name"`
 	Description string   `json:"description"`
@@ -51,12 +62,13 @@ var products = []product{
 	{"nutramarin advanced", "Supports optimum liver health.", "feed", []string{"liver"}, "/products/nutramarin.png"},
 	{"nutrabio", "Aids digestive function and improves stool consistency.", "play", []string{"digestive"}, "/products/nutrabio.png"},
 	{"nutracoat", "Calms and soothes dry, flaky and sensitive skin.", "play", []string{"skin"}, "/products/nutracoat.png"},
-	{"Nutramind", "Aids brain, mental and cognitive function.", "play", []string{"cognitive"}, "/products/nutramind.png"},
+	{"nutramind", "Aids brain, mental and cognitive function.", "play", []string{"cognitive"}, "/products/nutramind.png"},
 }
 
 func findProduct(name string) (product, bool) {
+	normalized := strings.ToLower(strings.TrimSpace(name))
 	for _, p := range products {
-		if p.Name == name {
+		if strings.ToLower(p.Name) == normalized {
 			return p, true
 		}
 	}
@@ -138,14 +150,118 @@ var questions = []question{
 		ID: "cognitive", Pet: "Teddy",
 		Scenario:    "Teddy's owner asks about brain, mental and cognitive function.",
 		Prompt:      "Which product matches this description?",
-		answers:     []string{"Nutramind"},
-		explanation: "Nutramind is described as aiding brain, mental and cognitive function.",
+		answers:     []string{"nutramind"},
+		explanation: "nutramind is described as aiding brain, mental and cognitive function.",
+	},
+}
+
+var clinicPatients = []clinicPatient{
+	{
+		ID: "corgi", Species: "corgi", Name: "Pepper",
+		Sprite:      "/art/clinic/corgi.png",
+		Symptom:     "Stiff back legs after hopping down from the sofa",
+		Hint:        "Look for products that help with mobility and flexibility",
+		answers:     []string{"nutraquin", "nutraquin advanced"},
+		explanation: "Pepper needs mobility support! nutraquin and nutraquin advanced both help with mobility and flexibility. Great choice!",
+	},
+	{
+		ID: "deer", Species: "deer", Name: "Stag",
+		Sprite:      "/art/clinic/deer.png",
+		Symptom:     "Older stag needing deeper joint structure & mobility support",
+		Hint:        "Look for the premium joint support product",
+		answers:     []string{"nutraquin advanced"},
+		explanation: "Stag needs comprehensive joint support! nutraquin advanced covers mobility, flexibility, and joint structure. Perfect diagnosis!",
+	},
+	{
+		ID: "cat", Species: "cat", Name: "Mittens",
+		Sprite:      "/art/clinic/cat.png",
+		Symptom:     "Frequent trips to the tray looking uncomfortable",
+		Hint:        "Look for urinary tract support",
+		answers:     []string{"nutrcys"},
+		explanation: "Mittens has urinary concerns! nutrcys provides support for urinary tract function. Good catch!",
+	},
+	{
+		ID: "fox", Species: "fox", Name: "Rusty",
+		Sprite:      "/art/clinic/fox.png",
+		Symptom:     "Bouncing back after a rough tumble—joints, liver & recovery",
+		Hint:        "Look for products that support recovery",
+		answers:     []string{"nutramed"},
+		explanation: "Rusty needs recovery support! nutramed soothes stiff joints, aids liver health and supports recovery. Excellent diagnosis!",
+	},
+	{
+		ID: "hamster", Species: "hamster", Name: "Zippy",
+		Sprite:      "/art/clinic/hamster.png",
+		Symptom:     "Drinking extra water and needing gentle kidney support",
+		Hint:        "Look for renal and kidney support",
+		answers:     []string{"nutraren"},
+		explanation: "Zippy needs kidney support! nutraren helps support healthy renal and kidney function. Perfect choice!",
+	},
+	{
+		ID: "rabbit", Species: "rabbit", Name: "Floppy",
+		Sprite:      "/art/clinic/rabbit.png",
+		Symptom:     "Ears pinned back and thumping nervously at clinic noises",
+		Hint:        "Look for products that reduce stress and anxiety",
+		answers:     []string{"nutracalm"},
+		explanation: "Floppy is anxious! nutracalm reduces stress and anxiety. That should help them relax!",
+	},
+	{
+		ID: "ring-tailed lemur", Species: "ring-tailed lemur", Name: "Ringo",
+		Sprite:      "/art/clinic/lemur.png",
+		Symptom:     "Tartar buildup and bad breath during a dental check",
+		Hint:        "Look for dental health products",
+		answers:     []string{"nutraplaque"},
+		explanation: "Ringo has dental issues! nutraplaque reduces plaque, tartar and bad breath. Great diagnosis!",
+	},
+	{
+		ID: "capybara", Species: "capybara", Name: "Chop",
+		Sprite:      "/art/clinic/capybara.png",
+		Symptom:     "Low energy needing everyday liver support",
+		Hint:        "Look for products that support liver health",
+		answers:     []string{"nutramarin", "nutramarin advanced"},
+		explanation: "Chop needs liver support! Both nutramarin and nutramarin advanced support optimum liver health. Excellent work!",
+	},
+	{
+		ID: "axolotl", Species: "axolotl", Name: "Bubbles",
+		Sprite:      "/art/clinic/axolotl.png",
+		Symptom:     "Needs focused liver support to perk back up",
+		Hint:        "Look for products that support liver health",
+		answers:     []string{"nutramarin advanced", "nutramarin"},
+		explanation: "Bubbles needs liver support! Both nutramarin advanced and nutramarin support optimum liver health. Great work!",
+	},
+	{
+		ID: "chicken", Species: "chicken", Name: "Cluck",
+		Sprite:      "/art/clinic/chicken.png",
+		Symptom:     "Coop tummy upset and loose droppings",
+		Hint:        "Look for digestive support",
+		answers:     []string{"nutrabio"},
+		explanation: "Cluck has digestive issues! nutrabio aids digestive function and improves stool consistency. Perfect diagnosis!",
+	},
+	{
+		ID: "llama", Species: "llama", Name: "Larry",
+		Sprite:      "/art/clinic/llama.png",
+		Symptom:     "Dry, flaky patches under a thick woolly coat",
+		Hint:        "Look for skin support products",
+		answers:     []string{"nutracoat"},
+		explanation: "Larry has skin concerns! nutracoat calms and soothes dry, flaky and sensitive skin. Excellent choice!",
+	},
+	{
+		ID: "parrot", Species: "parrot", Name: "Polly",
+		Sprite:      "/art/clinic/parrot.png",
+		Symptom:     "Seeming foggy and needing mental/cognitive support",
+		Hint:        "Look for cognitive support products",
+		answers:     []string{"nutramind"},
+		explanation: "Polly needs cognitive support! nutramind aids brain, mental and cognitive function. Great diagnosis!",
 	},
 }
 
 type answerRequest struct {
 	QuestionID string `json:"questionId"`
 	Product    string `json:"product"`
+}
+
+type clinicGuessRequest struct {
+	PatientID string `json:"patientId"`
+	Product   string `json:"product"`
 }
 
 type petState map[string]int
@@ -266,8 +382,9 @@ func newHandler() http.Handler {
 		for _, q := range questions {
 			if q.ID == request.QuestionID {
 				correct := false
+				normalized := strings.ToLower(strings.TrimSpace(request.Product))
 				for _, answer := range q.answers {
-					if request.Product == answer {
+					if strings.ToLower(answer) == normalized {
 						correct = true
 						break
 					}
@@ -281,6 +398,79 @@ func newHandler() http.Handler {
 			}
 		}
 		http.Error(w, "unknown question", http.StatusBadRequest)
+	})
+	mux.HandleFunc("/api/clinic", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+		names := make([]string, 0, len(products))
+		for _, product := range products {
+			names = append(names, product.Name)
+		}
+		clinicData := make([]map[string]interface{}, len(clinicPatients))
+		for i, patient := range clinicPatients {
+			clinicData[i] = map[string]interface{}{
+				"id":      patient.ID,
+				"species": patient.Species,
+				"name":    patient.Name,
+				"sprite":  patient.Sprite,
+				"symptom": patient.Symptom,
+				"hint":    patient.Hint,
+			}
+		}
+		writeJSON(w, struct {
+			Patients []map[string]interface{} `json:"patients"`
+			Products []string                 `json:"products"`
+		}{clinicData, names})
+	})
+	mux.HandleFunc("/api/clinic/guess", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+		var request clinicGuessRequest
+		decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096))
+		decoder.DisallowUnknownFields()
+		if err := decoder.Decode(&request); err != nil {
+			http.Error(w, "invalid clinic guess request", http.StatusBadRequest)
+			return
+		}
+		if _, ok := findProduct(request.Product); !ok {
+			http.Error(w, "unknown product", http.StatusBadRequest)
+			return
+		}
+		for _, patient := range clinicPatients {
+			if patient.ID == request.PatientID {
+				correct := false
+				normalized := strings.ToLower(strings.TrimSpace(request.Product))
+				for _, answer := range patient.answers {
+					if strings.ToLower(answer) == normalized {
+						correct = true
+						break
+					}
+				}
+				pointsDelta := 0
+				if correct {
+					pointsDelta = 1
+				}
+				writeJSON(w, struct {
+					Correct     bool   `json:"correct"`
+					PointsDelta int    `json:"pointsDelta"`
+					Hint        string `json:"hint,omitempty"`
+					Explanation string `json:"explanation,omitempty"`
+					Answers     []string `json:"answers,omitempty"`
+				}{
+					Correct:     correct,
+					PointsDelta: pointsDelta,
+					Hint:        func() string { if !correct { return patient.Hint } ; return "" }(),
+					Explanation: func() string { if correct { return patient.explanation } ; return "" }(),
+					Answers:     func() []string { if correct { return patient.answers } ; return nil }(),
+				})
+				return
+			}
+		}
+		http.Error(w, "unknown patient", http.StatusBadRequest)
 	})
 	web, err := fs.Sub(assets, "web")
 	if err != nil {

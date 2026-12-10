@@ -40,6 +40,10 @@ h1 span { color: #997666; }
 @media (prefers-reduced-motion: reduce) {
   .welcome-art img { animation: none; }
 }
+.welcome-polly-art { min-height: 400px; background: #ede5e1; border-radius: 180px 180px 24px 24px; display: flex; align-items: center; justify-content: center; position: relative; }
+.welcome-polly-art::before { content: ""; position: absolute; width: 65%; aspect-ratio: 1; background: #f6f3f1; border-radius: 50%; }
+.welcome-polly-art img { position: relative; width: 65%; image-rendering: pixelated;}
+.welcome-polly-art img, .benny { filter: sepia(1) saturate(1.2) hue-rotate(335deg) brightness(.85);}
 .welcome-label { position: absolute; top: 16%; left: 13%; z-index: 1; font-family: Georgia, serif; color: #653f32; transform: rotate(-8deg); }
 .game { padding: 28px clamp(20px, 4vw, 64px) 35px; }
 .game-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
@@ -93,10 +97,126 @@ dialog h2 { margin: 10px 0; font-size: 32px; } dialog h3 { margin: 12px 0 6px; f
 .answer.incorrect { border-color: #d99586; background: #fbeae4; opacity: 1; }
 .feedback { margin-top: 18px; padding: 16px; border-radius: 10px; background: #ede5e1; color: #3c2618; }
 .feedback p { margin: 8px 0 17px; font-size: 13px; line-height: 1.6; }.feedback .primary { min-height: 44px; }
+.clinic { padding: 28px clamp(20px, 4vw, 64px) 35px; }
+.clinic-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.clinic-heading h1 { margin: 7px 0 22px; font-size: clamp(34px, 3.8vw, 48px); }
+.clinic-heading-right { display: flex; gap: 15px; align-items: center; }
+.clinic-score { white-space: nowrap; padding: 11px 15px; border-radius: 20px; background: #ede5e1; color: #653f32; font-size: 12px; font-weight: bold; }
+.clinic-layout { display: grid; grid-template-columns: minmax(300px, 1.4fr) minmax(210px, .9fr); gap: 20px; align-items: start; }
+.patient-panel, .products-panel { background: #fff; border: 1px solid #d1c1b8; border-radius: 18px; overflow: hidden; }
+.clinic-patient { padding: 20px; min-height: 320px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; }
+.patient-info {
+  position: absolute;
+  top: 44px;
+  left: 14px;
+  right: 14px;
+  z-index: 2;
+  padding: 10px 12px;
+  background: rgba(24, 15, 11, 0.88);
+  border: 2px solid #f6f3f1;
+  box-shadow: 0 0 0 2px #3c2618, 4px 4px 0 rgba(20, 12, 8, 0.55);
+  border-radius: 2px;
+  color: #f6f3f1;
+  font-family: "Courier New", Courier, monospace;
+  text-align: left;
+  pointer-events: none;
+}
+.patient-info .prompt-header {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #e8b89b;
+  margin-bottom: 4px;
+}
+.patient-info .patient-name {
+  font-family: "Courier New", Courier, monospace;
+  font-size: clamp(13px, 1.5vw, 17px);
+  font-weight: 700;
+  color: #fff;
+  margin: 0 0 4px;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.patient-info .patient-symptom {
+  font-family: "Courier New", Courier, monospace;
+  font-size: clamp(10px, 1.15vw, 13px);
+  color: #f6f3f1;
+  margin: 0;
+  line-height: 1.4;
+}
+.patient-info .patient-symptom::before {
+  content: "> ";
+  color: #e8b89b;
+}
+.patient-name { font-size: 32px; font-family: Georgia, serif; color: #3c2618; margin: 10px 0; font-weight: bold; }
+.patient-symptom { color: #653f32; font-size: 14px; line-height: 1.6; margin-top: 15px; }
+.clinic-patient { 
+  padding: 0; 
+  display: flex; 
+  flex-direction: column; 
+  align-items: center; 
+  text-align: center; 
+}
+.patient-sprite { 
+  position: absolute; 
+  width: auto; 
+  height: 24%; 
+  left: 55%; 
+  bottom: 17%;
+  object-fit: contain;
+  object-position: bottom center;
+  image-rendering: pixelated; 
+}
+.clinic-nurse { 
+  position: absolute; 
+  width: 28%; 
+  height: 70%; /* Taller than the patient since she is a human sprite */
+  left: 34%; 
+  bottom: 17%; 
+  object-fit: contain;
+  object-position: bottom center;
+  image-rendering: pixelated; 
+}
+.typing-cursor::after {
+  content: "█";
+  display: inline-block;
+  margin-left: 3px;
+  color: #e8b89b;
+  animation: cursor-blink 0.7s steps(2, start) infinite;
+}
+@keyframes cursor-blink {
+  to { visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .typing-cursor::after { animation: none; }
+}
+.products-panel { padding: 12px 18px 18px; }
+.products-panel h2 { font-size: 24px; margin: 8px 0; }
+.products-panel p { color: #653f32; font-size: 12px; }
+.clinic-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
+.clinic-actions button { min-height: 100px; padding: 8px; border: 1px solid #d1c1b8; border-radius: 11px; background: #f6f3f1; color: #3c2618; display: flex; flex-direction: column; align-items: center; justify-content: start; gap: 5px; text-align: center; overflow: hidden; }
+.clinic-actions button:hover:not(:disabled) { background: #ede5e1; border-color: #997666; }
+.clinic-actions img { display: block; width: 50px; height: auto; object-fit: contain; }
+.clinic-actions strong { text-transform: capitalize; font-size: 11px; }
+.clinic-actions small { color: #653f32; font-size: 10px; }
+
+.clinic-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 0 14px 14px; }
+.clinic-actions button { min-height: 142px; padding: 0; border: 1px solid #d1c1b8; border-radius: 11px; background: #f6f3f1; color: #3c2618; display: flex; flex-direction: column; align-items: flex-start; justify-content: start; gap: 5px; text-align: left; overflow: hidden; }
+.clinic-actions button:hover:not(:disabled) { background: #ede5e1; border-color: #997666; }
+.clinic-actions .product-text { padding: 8px 12px; display: flex; flex-direction: column; }
+.clinic-actions img { display: block; width: 100%; height: auto; object-fit: contain; }
+.clinic-actions strong { text-transform: capitalize; }
+.clinic-actions small { color: #653f32; font-size: 11px; line-height: 1.4; }
+
+
+.intro-buttons { display: flex; gap: 12px; flex-wrap: wrap; }
+.intro-buttons .primary, .intro-buttons .secondary { flex: 1; min-width: 150px; }
 footer { padding: 18px 5%; color: #653f32; font-size: 9px; font-weight: 800; letter-spacing: 1.2px; }
 @media (max-width: 900px) {
   .game-layout { grid-template-columns: minmax(0, .9fr) minmax(0, 1.2fr); }
   .care-panel { grid-column: 1 / -1; }
+  .clinic-layout { grid-template-columns: 1fr; }
 }
 @media (max-width: 760px) {
   .topbar { height: 65px; }.top-note { display: none; }
